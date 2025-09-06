@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Noche Mágica de Amor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            color: white;
+            touch-action: manipulation;
+            padding: 10px;
+        }
+        
+        .mobile-frame {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            height: 90vh;
+            max-height: 700px;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(255, 94, 147, 0.5);
+            border: 4px solid #333;
+            background: #000;
+        }
+        
+        .screen {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #0a0a2a, #1a1a40, #2c2c54);
+        }
+        
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .message-container {
+            position: absolute;
+            bottom: 100px;
+            left: 0;
+            right: 0;
+            z-index: 3;
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .message-word {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(50px);
+            font-size: 1.8rem;
+            margin: 0 5px;
+            color: #ff5e93;
+            text-shadow: 0 0 10px rgba(255, 94, 147, 0.8);
+            font-weight: 300;
+        }
+        
+        .floating-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        .floating-element {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0.7;
+            animation: float 15s linear infinite;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px 15px;
+        }
+        
+        .music-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #ff5e93;
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(255, 94, 147, 0.7);
+            font-size: 1.2rem;
+            z-index: 11;
+        }
+        
+        .volume-slider {
+            -webkit-appearance: none;
+            width: 120px;
+            height: 6px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            outline: none;
+        }
+        
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ff5e93;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .status-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 5;
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            font-size: 0.8rem;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .time {
+            font-weight: 600;
+        }
+        
+        .icons i {
+            margin-left: 8px;
+        }
+        
+        .instructions {
+            position: absolute;
+            top: 50px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            padding: 0 20px;
+            z-index: 4;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(500px) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        .file-controls {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 380px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-label {
+            background: #ff5e93;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .info-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-frame">
+        <div class="screen">
+            <div class="status-bar">
+                <div class="time" id="currentTime">19:26</div>
+                <div class="icons">
+                    <i class="fas fa-signal"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-three-quarters"></i>
+                </div>
+            </div>
+            
+            <canvas id="starsCanvas"></canvas>
+            
+            <div class="floating-elements" id="floatingElements"></div>
+            
+            <div class="instructions">
+                Toca la pantalla para activar la música
+            </div>
+            
+            <div class="message-container" id="messageContainer">
+                <!-- Las palabras se agregarán con JavaScript -->
+            </div>
+            
+            <div class="controls">
+                <button class="music-btn" id="musicToggle">
+                    <i class="fas fa-play"></i>
+                </button>
+                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.1" value="0.5">
+            </div>
+        </div>
+    </div>
+
+    <div class="file-controls">
+        <input type="file" id="musicFile" class="file-input" accept="audio/*">
+        <label for="musicFile" class="file-label">
+            <i class="fas fa-music"></i> Seleccionar música
+        </label>
+        <p class="info-text">Selecciona un archivo de audio de tu dispositivo</p>
+    </div>
+
+    <audio id="backgroundMusic" loop>
+        <!-- La fuente de audio se establecerá mediante JavaScript -->
+    </audio>
+
+    <script>
+        // Configuración del canvas y las estrellas
+        const canvas = document.getElementById('starsCanvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        
+        // Elementos flotantes
+        const floatingElements = ['🐻', '❤️', '🌟', '🦄', '🐰', '🎁', '🌹', '🐶'];
+        
+        // Mensaje romántico (cada palabra se animará por separado)
+        const message = "Eres el latido de mi corazón".split(' ');
+        
+        // Actualizar la hora
+        function updateTime() {
+            const now = new Date();
+            const timeElem = document.getElementById('currentTime');
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            timeElem.textContent = `${hours}:${minutes}`;
+        }
+        
+        // Ajustar el tamaño del canvas
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            initStars();
+        }
+        
+        // Inicializar las estrellas
+        function initStars() {
+            stars = [];
+            const count = Math.min(200, Math.floor(canvas.width * canvas.height / 800));
+            
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.5 + 0.5,
+                    speed: Math.random() * 0.5 + 0.2,
+                    opacity: Math.random() * 0.5 + 0.5,
+                    flickerSpeed: Math.random() * 0.05 + 0.01
+                });
+            }
+        }
+        
+        // Dibujar las estrellas
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dibujar estrellas
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                
+                // Efecto de titileo
+                star.opacity += star.flickerSpeed;
+                if (star.opacity > 1 || star.opacity < 0.3) {
+                    star.flickerSpeed = -star.flickerSpeed;
+                }
+                
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                ctx.fill();
+            });
+            
+            requestAnimationFrame(drawStars);
+        }
+        
+        // Crear elementos flotantes
+        function createFloatingElements() {
+            const container = document.getElementById('floatingElements');
+            const elementCount = 12;
+            
+            for (let i = 0; i < elementCount; i++) {
+                const element = document.createElement('div');
+                element.className = 'floating-element';
+                element.textContent = floatingElements[Math.floor(Math.random() * floatingElements.length)];
+                
+                // Posición y tamaño aleatorios
+                const size = Math.random() * 25 + 15;
+                element.style.fontSize = `${size}px`;
+                element.style.left = `${Math.random() * 100}vw`;
+                element.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                element.style.animationDelay = `${Math.random() * 5}s`;
+                
+                container.appendChild(element);
+            }
+        }
+        
+        // Animar las palabras del mensaje
+        function animateMessage() {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = '';
+            
+            message.forEach((word, index) => {
+                const wordElement = document.createElement('span');
+                wordElement.className = 'message-word';
+                wordElement.textContent = word;
+                wordElement.style.animation = `fadeIn 1s forwards ${index * 0.5}s`;
+                container.appendChild(wordElement);
+            });
+            
+            // Repetir la animación cada 15 segundos
+            setTimeout(animateMessage, 15000);
+        }
+        
+        // Control de música
+        function setupMusicControls() {
+            const music = document.getElementById('backgroundMusic');
+            const toggleBtn = document.getElementById('musicToggle');
+            const volumeSlider = document.getElementById('volumeSlider');
+            const fileInput = document.getElementById('musicFile');
+            let isPlaying = false;
+            
+            // Configurar volumen inicial
+            music.volume = 0.5;
+            
+            // Actualizar icono del botón según el estado de la música
+            function updateButtonIcon() {
+                toggleBtn.innerHTML = isPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
+            }
+            
+            // Función para reproducir música
+            function playMusic() {
+                music.play().then(() => {
+                    isPlaying = true;
+                    updateButtonIcon();
+                    document.querySelector('.instructions').style.display = 'none';
+                }).catch(e => {
+                    console.log("Error al reproducir: ", e);
+                    isPlaying = false;
+                    updateButtonIcon();
+                });
+            }
+            
+            // Función para pausar música
+            function pauseMusic() {
+                music.pause();
+                isPlaying = false;
+                updateButtonIcon();
+            }
+            
+            toggleBtn.addEventListener('click', function() {
+                if (isPlaying) {
+                    pauseMusic();
+                } else {
+                    playMusic();
+                }
+            });
+            
+            volumeSlider.addEventListener('input', function() {
+                music.volume = this.value;
+            });
+            
+            // Manejar la selección de archivos de audio
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const objectURL = URL.createObjectURL(file);
+                    music.src = objectURL;
+                    
+                    // Si la música estaba reproduciéndose, continuar con la nueva
+                    if (isPlaying) {
+                        playMusic();
+                    }
+                }
+            });
+            
+            // Intentar reproducir automáticamente con interacción del usuario
+            document.addEventListener('click', function initMusic() {
+                if (!isPlaying && music.src) {
+                    playMusic();
+                }
+                document.removeEventListener('click', initMusic);
+            });
+            
+            document.addEventListener('touchstart', function initMusicTouch() {
+                if (!isPlaying && music.src) {
+                    playMusic();
+                }
+                document.removeEventListener('touchstart', initMusicTouch);
+            });
+            
+            // Cargar música por defecto
+            music.src = 'https://cdn.pixabay.com/download/audio/2022/01/20/audio_dc79fcfd24.mp3?filename=soft-serenity-abstract-background-159495.mp3';
+        }
+        
+        // Efecto de partículas formando corazón
+        function createHeartAnimation() {
+            const heartPoints = calculateHeartPoints(150, 15);
+            animateHeartFormation(heartPoints);
+        }
+        
+        // Calcular puntos para formar un corazón
+        function calculateHeartPoints(particleCount, size) {
+            const points = [];
+            for (let i = 0; i < particleCount; i++) {
+                const t = i / particleCount * 2 * Math.PI;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                
+                points.push({
+                    x: (x * size) + canvas.width/2,
+                    y: (y * size) + canvas.height/2
+                });
+            }
+            return points;
+        }
+        
+        // Animación de partículas formando el corazón
+        function animateHeartFormation(heartPoints) {
+            const particles = [];
+            
+            // Crear partículas en posiciones aleatorias
+            for (let i = 0; i < heartPoints.length; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    targetX: heartPoints[i].x,
+                    targetY: heartPoints[i].y,
+                    speed: Math.random() * 2 + 1,
+                    radius: Math.random() * 1.5 + 1,
+                    color: `hsl(${Math.random() * 30 + 330}, 100%, 70%)`
+                });
+            }
+            
+            // Animación
+            function animate() {
+                // Dibujar estrellas de fondo
+                stars.forEach(star => {
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                    ctx.fill();
+                });
+                
+                // Dibujar y mover partículas
+                let allReached = true;
+                
+                particles.forEach(particle => {
+                    // Mover hacia el objetivo
+                    const dx = particle.targetX - particle.x;
+                    const dy = particle.targetY - particle.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance > 1) {
+                        allReached = false;
+                        particle.x += dx / distance * particle.speed;
+                        particle.y += dy / distance * particle.speed;
+                    }
+                    
+                    // Dibujar partícula
+                    ctx.beginPath();
+                    ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = particle.color;
+                    ctx.fill();
+                });
+                
+                if (!allReached) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // Cuando todas las partículas lleguen, mantener el corazón por un tiempo
+                    setTimeout(() => {
+                        // Hacer que el corazón desaparezca suavemente
+                        dissolveHeart(particles);
+                    }, 3000);
+                }
+            }
+            
+            animate();
+        }
+        
+        // Efecto de disolución del corazón
+        function dissolveHeart(particles) {
+            particles.forEach(particle => {
+                particle.targetX = Math.random() * canvas.width;
+                particle.targetY = Math.random() * canvas.height;
+                particle.speed = Math.random() * 2 + 1;
+            });
+            
+            function animate() {
+                // Dibujar estrellas de fondo
+                stars.forEach(star => {
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                    ctx.fill();
+                });
+                
+                // Dibujar y mover partículas
+                let allReached = true;
+                
+                particles.forEach(particle => {
+                    // Mover hacia el objetivo
+                    const dx = particle.targetX - particle.x;
+                    const dy = particle.targetY - particle.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance > 1) {
+                        allReached = false;
+                        particle.x += dx / distance * particle.speed;
+                        particle.y += dy / distance * particle.speed;
+                    }
+                    
+                    // Dibujar partícula
+                    ctx.beginPath();
+                    ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = particle.color;
+                    ctx.fill();
+                });
+                
+                if (!allReached) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // Reiniciar la animación después de un tiempo
+                    setTimeout(() => {
+                        const heartPoints = calculateHeartPoints(150, 15);
+                        animateHeartFormation(heartPoints);
+                    }, 5000);
+                }
+            }
+            
+            animate();
+        }
+        
+        // Inicializar
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Iniciar cuando el documento esté cargado
+        document.addEventListener('DOMContentLoaded', function() {
+            // Actualizar la hora cada minuto
+            updateTime();
+            setInterval(updateTime, 60000);
+            
+            resizeCanvas();
+            drawStars();
+            createFloatingElements();
+            animateMessage();
+            setupMusicControls();
+            
+            // Iniciar la animación del corazón después de un breve retraso
+            setTimeout(createHeartAnimation, 1000);
+            
+            // Ocultar instrucciones después de 5 segundos
+            setTimeout(() => {
+                document.querySelector('.instructions').style.opacity = '0';
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
